@@ -35,6 +35,11 @@ describe('@utils/ens', () => {
     expect(ensAddress).toBe('0x99840Df5Cb42faBE0Feb8811Aaa4BC99cA6C84e0')
   })
 
+  test('getEnsAddress resolves through the ENS Universal Resolver', async () => {
+    const ensAddress = await getEnsAddress('ur.integration-tests.eth')
+    expect(ensAddress).toBe('0x2222222222222222222222222222222222222222')
+  })
+
   test('getEnsAddress with invalid address', async () => {
     const ensAddress = await getEnsAddress('0x123')
     expect(ensAddress).toBeUndefined()
