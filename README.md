@@ -200,7 +200,7 @@ function Component() {
 
 Publishers can fill their account's [ENS domain](https://ens.domains) profile and when found, it will be displayed in the app.
 
-For this our own [ens-proxy](https://github.com/oceanprotocol/ens-proxy) is used, within the app the utility method `getEnsProfile()` is called as part of the `useProfile()` hook:
+Names are resolved on Ethereum Mainnet through Infura, set `NEXT_PUBLIC_INFURA_PROJECT_ID` to use your own project instead of the rate-limited default key. Within the app the utility method `getEnsProfile()` is called as part of the `useProfile()` hook:
 
 ```tsx
 import { useProfile } from '@context/Profile'

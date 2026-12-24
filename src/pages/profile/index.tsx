@@ -5,16 +5,27 @@ import { accountTruncate } from '@utils/wallet'
 import ProfileProvider from '@context/Profile'
 import { getEnsAddress, getEnsName } from '@utils/ens'
 import { useRouter } from 'next/router'
-import { useAccount, useEnsName } from 'wagmi'
+import { useAccount } from 'wagmi'
 import { isAddress } from 'ethers/lib/utils'
 
 export default function PageProfile(): ReactElement {
   const router = useRouter()
   const { address: accountId } = useAccount()
-  const { data: accountEns } = useEnsName({ address: accountId })
+  const [accountEns, setAccountEns] = useState<string>()
   const [finalAccountId, setFinalAccountId] = useState<string>()
   const [finalAccountEns, setFinalAccountEns] = useState<string>()
   const [ownAccount, setOwnAccount] = useState(false)
+
+  // Get ENS name of the connected account
+  useEffect(() => {
+    let isCurrent = true
+    setAccountEns(undefined)
+    getEnsName(accountId).then((name) => isCurrent && setAccountEns(name))
+
+    return () => {
+      isCurrent = false
+    }
+  }, [accountId])
 
   // Have accountId in path take over, if not present fall back to web3
   useEffect(() => {
