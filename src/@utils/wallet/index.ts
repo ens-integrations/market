@@ -9,6 +9,7 @@ import { getNetworkDisplayName } from '@hooks/useNetworkMetadata'
 import { getOceanConfig } from '../ocean'
 import { getSupportedChains } from './chains'
 import { chainIdsSupported } from '../../../app.config.cjs'
+import { getEnsName, getEnsProfile } from '../ens'
 
 export async function getDummySigner(chainId: number): Promise<Signer> {
   if (typeof chainId !== 'number') {
@@ -32,14 +33,25 @@ const chains = [...getSupportedChains(chainIdsSupported)]
 if (process.env.NEXT_PUBLIC_MARKET_DEVELOPMENT === 'true') {
   chains.push({ ...localhost, id: 8996 })
 }
-export const wagmiClient = createClient(
-  getDefaultClient({
-    appName: 'Ocean Market',
-    infuraId: process.env.NEXT_PUBLIC_INFURA_PROJECT_ID,
-    chains,
-    walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
-  })
-)
+const defaultClient = getDefaultClient({
+  appName: 'Ocean Market',
+  infuraId: process.env.NEXT_PUBLIC_INFURA_PROJECT_ID,
+  chains,
+  walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID
+})
+export const wagmiClient = createClient({
+  ...defaultClient,
+  // The ENS hooks of wagmi, also used inside ConnectKit, call these two methods
+  // of the ethers v5 provider, which bypass the ENS Universal Resolver.
+  provider: (config) =>
+    // ConnectKit types this as a provider, but it is a function returning one
+    Object.assign((defaultClient.provider as any)(config), {
+      lookupAddress: async (address: string) =>
+        (await getEnsName(address)) || null,
+      getAvatar: async (address: string) =>
+        (await getEnsProfile(address))?.avatar || null
+    })
+})
 
 // ConnectKit CSS overrides
 // https://docs.family.co/connectkit/theming#theme-variables

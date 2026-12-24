@@ -1,34 +1,22 @@
-import React, { FormEvent, useEffect, useState } from 'react'
+import React, { FormEvent } from 'react'
 import Caret from '@images/caret.svg'
 import { accountTruncate } from '@utils/wallet'
 // import Loader from '@shared/atoms/Loader'
 import styles from './Account.module.css'
 import Avatar from '@shared/atoms/Avatar'
-import { getEnsProfile } from '@utils/ens'
-import { useAccount } from 'wagmi'
+import { useAccount, useEnsName, useEnsAvatar } from 'wagmi'
 import { useModal } from 'connectkit'
 
 // Forward ref for Tippy.js
 // eslint-disable-next-line
 const Account = React.forwardRef((props, ref: any) => {
   const { address: accountId } = useAccount()
-  const [profile, setProfile] = useState<Profile>()
+  const { data: accountEns } = useEnsName({ address: accountId, chainId: 1 })
+  const { data: accountEnsAvatar } = useEnsAvatar({
+    address: accountId,
+    chainId: 1
+  })
   const { setOpen } = useModal()
-
-  useEffect(() => {
-    let isCurrent = true
-    setProfile(undefined)
-
-    async function getProfileData() {
-      const profile = await getEnsProfile(accountId)
-      if (isCurrent) setProfile(profile)
-    }
-    getProfileData()
-
-    return () => {
-      isCurrent = false
-    }
-  }, [accountId])
 
   async function handleActivation(e: FormEvent<HTMLButtonElement>) {
     // prevent accidentially submitting a form the button might be in
@@ -51,9 +39,9 @@ const Account = React.forwardRef((props, ref: any) => {
       ref={ref}
       onClick={(e) => e.preventDefault()}
     >
-      <Avatar accountId={accountId} src={profile?.avatar} />
+      <Avatar accountId={accountId} src={accountEnsAvatar} />
       <span className={styles.address} title={accountId}>
-        {accountTruncate(profile?.name || accountId)}
+        {accountTruncate(accountEns || accountId)}
       </span>
       <Caret aria-hidden="true" className={styles.caret} />
     </button>
